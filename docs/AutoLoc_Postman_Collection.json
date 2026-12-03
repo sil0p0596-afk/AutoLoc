@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "AutoLoc API",
+    "_postman_id": "autoloc-api-v4",
+    "description": "Collection complète : prérequis, 5 affectations, cas d'erreur. Exécuter dans l'ordre avec le Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",        "value": "http://localhost:8081/api", "type": "string" },
+    { "key": "idAgence",       "value": "", "type": "string" },
+    { "key": "idClient",       "value": "", "type": "string" },
+    { "key": "clientNom",      "value": "", "type": "string" },
+    { "key": "clientPrenom",   "value": "", "type": "string" },
+    { "key": "idVehicule",     "value": "", "type": "string" },
+    { "key": "immatriculation","value": "", "type": "string" },
+    { "key": "idEquipement",   "value": "", "type": "string" },
+    { "key": "idReservation",  "value": "", "type": "string" },
+    { "key": "idContrat",      "value": "", "type": "string" },
+    { "key": "ts",             "value": "", "type": "string" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Generate a unique timestamp suffix for every run",
+          "// This prevents unique-constraint errors when running the collection multiple times",
+          "if (!pm.collectionVariables.get('ts') || pm.collectionVariables.get('ts') === '') {",
+          "  pm.collectionVariables.set('ts', Date.now().toString().slice(-6));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Prerequisites",
+      "item": [
+        {
+          "name": "1. Create Agence",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('ts', Date.now().toString().slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has idAgence', () => pm.expect(json.idAgence).to.be.a('number'));",
+                  "pm.collectionVariables.set('idAgence', json.idAgence);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/agences",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Agence Tunis {{ts}}\",\n  \"ville\": \"Tunis\",\n  \"adresse\": \"12 Avenue Habib Bourguiba\",\n  \"telephone\": \"+216 71 {{ts}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Create Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has idClient', () => pm.expect(json.idClient).to.be.a('number'));",
+                  "pm.collectionVariables.set('idClient', json.idClient);",
+                  "pm.collectionVariables.set('clientNom', json.nom);",
+                  "pm.collectionVariables.set('clientPrenom', json.prenom);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/clients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"BenAli{{ts}}\",\n  \"prenom\": \"Sami{{ts}}\",\n  \"email\": \"sami{{ts}}@email.tn\",\n  \"telephone\": \"+216 22 {{ts}}\",\n  \"numPermis\": \"TN-{{ts}}\",\n  \"dateInscription\": \"2024-01-15\"\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Create Vehicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has idVehicule', () => pm.expect(json.idVehicule).to.be.a('number'));",
+                  "pm.collectionVariables.set('idVehicule', json.idVehicule);",
+                  "pm.collectionVariables.set('immatriculation', json.immatriculation);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/vehicules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"TN-{{ts}}\",\n  \"marque\": \"Peugeot\",\n  \"modele\": \"308\",\n  \"categorie\": \"BERLINE\",\n  \"tarifJournalier\": 85.00,\n  \"statut\": \"DISPONIBLE\",\n  \"idAgence\": {{idAgence}}\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Create Equipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has idEquipement', () => pm.expect(json.idEquipement).to.be.a('number'));",
+                  "pm.collectionVariables.set('idEquipement', json.idEquipement);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/equipements",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"GPS intégré {{ts}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "5. Create Reservation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Build reservation dates unique per run to avoid contrat unique-key collision.",
+                  "// We pick a future year (2030+) and use ts to vary the month.",
+                  "const ts = pm.collectionVariables.get('ts') || '001';",
+                  "const month = String((parseInt(ts) % 12) + 1).padStart(2, '0');",
+                  "const resDateDebut = '2030-' + month + '-01';",
+                  "const resDateFin   = '2030-' + month + '-10';",
+                  "pm.collectionVariables.set('resDateDebut', resDateDebut);",
+                  "pm.collectionVariables.set('resDateFin',   resDateFin);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has idReservation', () => pm.expect(json.idReservation).to.be.a('number'));",
+                  "pm.collectionVariables.set('idReservation', json.idReservation);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/reservations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{resDateDebut}}\",\n  \"dateFin\": \"{{resDateFin}}\",\n  \"statut\": \"CONFIRMEE\",\n  \"idClient\": {{idClient}},\n  \"idVehicule\": {{idVehicule}}\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Affectations",
+      "item": [
+        {
+          "name": "Service 1 - Affecter Reservation a Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Reservation liee au client', () => {",
+                  "  pm.expect(json.idReservation).to.be.a('number');",
+                  "  pm.expect(json.nomClient).to.eql(pm.collectionVariables.get('clientNom'));",
+                  "  pm.expect(json.prenomClient).to.eql(pm.collectionVariables.get('clientPrenom'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/affectations/reservations/{{idReservation}}/client?nom={{clientNom}}&prenom={{clientPrenom}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["affectations", "reservations", "{{idReservation}}", "client"],
+              "query": [
+                { "key": "nom",    "value": "{{clientNom}}" },
+                { "key": "prenom", "value": "{{clientPrenom}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Service 2 - Affecter Vehicule a Equipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Vehicule retourne avec idVehicule', () => {",
+                  "  pm.expect(json.idVehicule).to.eql(pm.collectionVariables.get('idVehicule'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/affectations/vehicules/{{idVehicule}}/equipements/{{idEquipement}}"
+          }
+        },
+        {
+          "name": "Service 3 - Affecter Maintenance a Vehicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Statut vehicule = MAINTENANCE', () => {",
+                  "  pm.expect(json.statut).to.eql('MAINTENANCE');",
+                  "});",
+                  "pm.test('Immatriculation correcte', () => {",
+                  "  pm.expect(json.immatriculation).to.eql(pm.collectionVariables.get('immatriculation'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/affectations/vehicules/maintenance?description=Vidange+révision&immatriculation={{immatriculation}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["affectations", "vehicules", "maintenance"],
+              "query": [
+                { "key": "description",    "value": "Vidange révision" },
+                { "key": "immatriculation","value": "{{immatriculation}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Service 4 - Affecter Contrat a Reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Contrat cree avec idContrat', () => pm.expect(json.idContrat).to.be.a('number'));",
+                  "pm.test('Contrat valide', () => pm.expect(json.valide).to.be.true);",
+                  "pm.collectionVariables.set('idContrat', json.idContrat);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/affectations/contrats?dateSignature={{resDateDebut}}&dateDebut={{resDateDebut}}&dateFin={{resDateFin}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["affectations", "contrats"],
+              "query": [
+                { "key": "dateSignature", "value": "{{resDateDebut}}" },
+                { "key": "dateDebut",     "value": "{{resDateDebut}}" },
+                { "key": "dateFin",       "value": "{{resDateFin}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Service 5 - Creer Reservation ET Contrat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Reservation creee', () => pm.expect(json.idReservation).to.be.a('number'));",
+                  "pm.test('Client present', () => pm.expect(json.idClient).to.be.a('number'));",
+                  "pm.test('Vehicule present', () => pm.expect(json.idVehicule).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/affectations/reservations-avec-contrat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idClient\": {{idClient}},\n  \"idVehicule\": {{idVehicule}},\n  \"dateDebut\": \"2027-03-01\",\n  \"dateFin\": \"2027-03-05\",\n  \"statut\": \"CONFIRMEE\",\n  \"dateSignature\": \"2027-03-01\",\n  \"montantTotal\": 340.00,\n  \"valide\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Error Cases",
+      "item": [
+        {
+          "name": "400 - Agence nom vide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Champ erreurs present', () => pm.expect(json).to.have.property('erreurs'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/agences",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"\",\n  \"ville\": \"Sousse\",\n  \"adresse\": \"Rue de la République\",\n  \"telephone\": \"+216 73 000 000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "404 - Agence inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Message present', () => pm.expect(json).to.have.property('message'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/agences/99999"
+          }
+        },
+        {
+          "name": "400 - Service1 Client introuvable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Message present', () => pm.expect(json).to.have.property('message'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/affectations/reservations/{{idReservation}}/client?nom=NomInexistant&prenom=PrenomInexistant",
+              "host": ["{{baseUrl}}"],
+              "path": ["affectations", "reservations", "{{idReservation}}", "client"],
+              "query": [
+                { "key": "nom",    "value": "NomInexistant" },
+                { "key": "prenom", "value": "PrenomInexistant" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 - Service1 Reservation inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Message present', () => pm.expect(json).to.have.property('message'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/affectations/reservations/99999/client?nom=Inconnu&prenom=Inconnu",
+              "host": ["{{baseUrl}}"],
+              "path": ["affectations", "reservations", "99999", "client"],
+              "query": [
+                { "key": "nom",    "value": "Inconnu" },
+                { "key": "prenom", "value": "Inconnu" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "400 - Service3 Immatriculation inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Message present', () => pm.expect(json).to.have.property('message'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/affectations/vehicules/maintenance?description=Test&immatriculation=XX-000-ZZ",
+              "host": ["{{baseUrl}}"],
+              "path": ["affectations", "vehicules", "maintenance"],
+              "query": [
+                { "key": "description",    "value": "Test" },
+                { "key": "immatriculation","value": "XX-000-ZZ" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "400 - Service4 Periode sans reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Message present', () => pm.expect(json).to.have.property('message'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/affectations/contrats?dateSignature=2020-01-01&dateDebut=2020-01-01&dateFin=2020-01-05",
+              "host": ["{{baseUrl}}"],
+              "path": ["affectations", "contrats"],
+              "query": [
+                { "key": "dateSignature", "value": "2020-01-01" },
+                { "key": "dateDebut",     "value": "2020-01-01" },
+                { "key": "dateFin",       "value": "2020-01-05" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "400 - Service5 DateFin avant DateDebut",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Message present', () => pm.expect(json).to.have.property('message'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/affectations/reservations-avec-contrat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idClient\": {{idClient}},\n  \"idVehicule\": {{idVehicule}},\n  \"dateDebut\": \"2027-05-10\",\n  \"dateFin\": \"2027-05-01\",\n  \"statut\": \"CONFIRMEE\",\n  \"dateSignature\": \"2027-05-01\",\n  \"montantTotal\": 100.00,\n  \"valide\": true\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
