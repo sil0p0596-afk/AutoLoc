@@ -17,7 +17,7 @@ import java.util.List;
  * Service planifié qui clôture chaque nuit (01h00) les locations terminées :
  * <ul>
  *   <li>Passe la réservation à {@link StatutReservation#TERMINEE}</li>
- *   <li>Remet le véhicule associé à {@link StatutVehicule#DISPONIBLE}</li>
+ *   <li>Remet le véhicule associ à {@link StatutVehicule#DISPONIBLE}</li>
  * </ul>
  */
 @Slf4j
