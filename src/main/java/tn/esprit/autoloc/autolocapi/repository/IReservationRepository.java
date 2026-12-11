@@ -9,12 +9,18 @@ import java.util.List;
 
 public interface IReservationRepository extends JpaRepository<Reservation, Long> {
 
+    // Scheduler (existant)
     List<Reservation> findByDateDebutLessThanEqualAndDateFinGreaterThanEqual(
             LocalDate dateFin, LocalDate dateDebut);
 
-    /**
-     * Réservations confirmées dont la date de fin est inférieure ou égale à today :
-     * la location est terminée mais le statut n'a pas encore été mis à jour.
-     */
+    // Scheduler (existant)
     List<Reservation> findByStatutAndDateFinLessThanEqual(StatutReservation statut, LocalDate dateFin);
+
+    // -------------------------------------------------------------------------
+    // Keyword query 2 — réservations d'un client pour un véhicule,
+    // dateFin dans un intervalle, triées par dateFin décroissant
+    // -------------------------------------------------------------------------
+    List<Reservation> findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long idClient, Long idVehicule, LocalDate dateFinDebut, LocalDate dateFinFin);
 }
+

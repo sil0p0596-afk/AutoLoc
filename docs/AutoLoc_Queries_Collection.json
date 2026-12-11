@@ -1,0 +1,366 @@
+{
+  "info": {
+    "name": "AutoLoc - Requêtes Métier",
+    "_postman_id": "autoloc-queries-v1",
+    "description": "Keyword queries + JPQL queries. Exécuter dans l'ordre avec le Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",       "value": "http://localhost:8081/api", "type": "string" },
+    { "key": "idAgence",      "value": "", "type": "string" },
+    { "key": "idClient",      "value": "", "type": "string" },
+    { "key": "idVehicule",    "value": "", "type": "string" },
+    { "key": "clientNom",     "value": "", "type": "string" },
+    { "key": "clientPrenom",  "value": "", "type": "string" },
+    { "key": "immatriculation","value": "", "type": "string" },
+    { "key": "idReservation", "value": "", "type": "string" },
+    { "key": "ts",            "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "00 - Setup data",
+      "item": [
+        {
+          "name": "1. Create Agence (Tunis)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('ts', Date.now().toString().slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idAgence', pm.response.json().idAgence);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/agences",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Agence Tunis {{ts}}\",\n  \"ville\": \"Tunis\",\n  \"adresse\": \"12 Avenue Bourguiba\",\n  \"telephone\": \"+216 71 {{ts}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Create Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('idClient',    j.idClient);",
+                  "pm.collectionVariables.set('clientNom',   j.nom);",
+                  "pm.collectionVariables.set('clientPrenom',j.prenom);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/clients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Trabelsi{{ts}}\",\n  \"prenom\": \"Selim{{ts}}\",\n  \"email\": \"selim{{ts}}@email.tn\",\n  \"telephone\": \"+216 55 {{ts}}\",\n  \"numPermis\": \"TN-Q{{ts}}\",\n  \"dateInscription\": \"2024-03-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Create Vehicule CITADINE DISPONIBLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('idVehicule',    j.idVehicule);",
+                  "pm.collectionVariables.set('immatriculation', j.immatriculation);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/vehicules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"TN-Q{{ts}}\",\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": 60.00,\n  \"statut\": \"DISPONIBLE\",\n  \"idAgence\": {{idAgence}}\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Create Reservation (for KW queries)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idReservation', pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/reservations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2029-03-01\",\n  \"dateFin\": \"2029-03-10\",\n  \"statut\": \"CONFIRMEE\",\n  \"idClient\": {{idClient}},\n  \"idVehicule\": {{idVehicule}}\n}"
+            }
+          }
+        },
+        {
+          "name": "5. Create Contrat (for KW1 and JPQL2/3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Has idContrat', () => pm.expect(pm.response.json().idContrat).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/contrats",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateSignature\": \"2029-03-01\",\n  \"montantTotal\": 600.00,\n  \"valide\": true,\n  \"idReservation\": {{idReservation}}\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Keyword Queries",
+      "item": [
+        {
+          "name": "KW1 - Contrats par client (nom + prenom)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retourne un tableau', () => pm.expect(json).to.be.an('array'));",
+                  "pm.test('Au moins un contrat', () => pm.expect(json.length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/queries/contrats/client?nom={{clientNom}}&prenom={{clientPrenom}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["queries", "contrats", "client"],
+              "query": [
+                { "key": "nom",    "value": "{{clientNom}}" },
+                { "key": "prenom", "value": "{{clientPrenom}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "KW2 - Reservations client+vehicule entre deux dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retourne un tableau', () => pm.expect(json).to.be.an('array'));",
+                  "pm.test('Au moins une reservation', () => pm.expect(json.length).to.be.above(0));",
+                  "if (json.length > 1) {",
+                  "  pm.test('Triees par dateFin DESC', () => {",
+                  "    pm.expect(json[0].dateFin >= json[1].dateFin).to.be.true;",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/queries/reservations/client-vehicule?idClient={{idClient}}&idVehicule={{idVehicule}}&from=2029-01-01&to=2029-12-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["queries", "reservations", "client-vehicule"],
+              "query": [
+                { "key": "idClient",   "value": "{{idClient}}" },
+                { "key": "idVehicule", "value": "{{idVehicule}}" },
+                { "key": "from",       "value": "2029-01-01" },
+                { "key": "to",         "value": "2029-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "KW3 - Agences avec contrat superieur a 500",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retourne un tableau', () => pm.expect(json).to.be.an('array'));",
+                  "pm.test('Au moins une agence', () => pm.expect(json.length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/queries/agences/contrat-superieur?montantMin=500",
+              "host": ["{{baseUrl}}"],
+              "path": ["queries", "agences", "contrat-superieur"],
+              "query": [
+                { "key": "montantMin", "value": "500" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - JPQL Queries",
+      "item": [
+        {
+          "name": "JPQL1 - Vehicules disponibles (Tunis, CITADINE, periode libre)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retourne un tableau', () => pm.expect(json).to.be.an('array'));",
+                  "pm.test('Au moins un vehicule disponible', () => pm.expect(json.length).to.be.above(0));",
+                  "pm.test('Tous DISPONIBLE', () => {",
+                  "  json.forEach(v => pm.expect(v.statut).to.eql('DISPONIBLE'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/queries/vehicules/disponibles?ville=Tunis&categorie=CITADINE&dateDebut=2030-01-01&dateFin=2030-01-10",
+              "host": ["{{baseUrl}}"],
+              "path": ["queries", "vehicules", "disponibles"],
+              "query": [
+                { "key": "ville",      "value": "Tunis" },
+                { "key": "categorie",  "value": "CITADINE" },
+                { "key": "dateDebut",  "value": "2030-01-01" },
+                { "key": "dateFin",    "value": "2030-01-10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "JPQL2 - Chiffre d'affaires par agence",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retourne un tableau', () => pm.expect(json).to.be.an('array'));",
+                  "pm.test('Au moins une agence', () => pm.expect(json.length).to.be.above(0));",
+                  "pm.test('Chaque entree a chiffreAffaires', () => {",
+                  "  json.forEach(a => pm.expect(a.chiffreAffaires).to.be.a('number'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/queries/agences/chiffre-affaires"
+          }
+        },
+        {
+          "name": "JPQL3 - Contrats arrivant sous 10000 heures",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retourne un tableau', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/queries/contrats/echeance?nHeures=10000",
+              "host": ["{{baseUrl}}"],
+              "path": ["queries", "contrats", "echeance"],
+              "query": [
+                { "key": "nHeures", "value": "10000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "JPQL4 - Top 5 clients par nb reservations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retourne un tableau', () => pm.expect(json).to.be.an('array'));",
+                  "pm.test('Maximum 5 resultats', () => pm.expect(json.length).to.be.at.most(5));",
+                  "pm.test('Au moins un client', () => pm.expect(json.length).to.be.above(0));",
+                  "pm.test('Chaque entree a nbReservations', () => {",
+                  "  json.forEach(c => pm.expect(c.nbReservations).to.be.a('number'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/queries/clients/top5"
+          }
+        }
+      ]
+    }
+  ]
+}

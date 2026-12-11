@@ -10,9 +10,19 @@ import java.util.List;
 
 public interface IContratRepository extends JpaRepository<Contrat, Long> {
 
-    /**
-     * Retourne les contrats valides dont la réservation se termine entre today et la date limite donnée.
-     */
+    // -------------------------------------------------------------------------
+    // Keyword query 1 — contrats d'un client par nom + prénom
+    // -------------------------------------------------------------------------
+    List<Contrat> findByReservationClientNomAndReservationClientPrenom(String nom, String prenom);
+
+    // -------------------------------------------------------------------------
+    // Keyword query 3 — agences dont un contrat dépasse un montant donné
+    // (exposé via IAgenceRepository mais la requête porte sur Contrat)
+    // -------------------------------------------------------------------------
+
+    // -------------------------------------------------------------------------
+    // Scheduler (existant)
+    // -------------------------------------------------------------------------
     @Query("SELECT c FROM Contrat c " +
            "JOIN c.reservation r " +
            "WHERE c.valide = true " +
@@ -20,4 +30,16 @@ public interface IContratRepository extends JpaRepository<Contrat, Long> {
            "AND r.dateFin <= :dateLimite")
     List<Contrat> findContratsArrivantAEcheance(@Param("today") LocalDate today,
                                                 @Param("dateLimite") LocalDate dateLimite);
+
+    // -------------------------------------------------------------------------
+    // JPQL query 3 — contrats arrivant à échéance sous N heures
+    // -------------------------------------------------------------------------
+    @Query("SELECT c FROM Contrat c " +
+           "JOIN c.reservation r " +
+           "WHERE c.valide = true " +
+           "AND r.dateFin >= :now " +
+           "AND r.dateFin <= :limite")
+    List<Contrat> findContratsArrivantSousNHeures(@Param("now")    LocalDate now,
+                                                  @Param("limite") LocalDate limite);
 }
+
